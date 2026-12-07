@@ -7,14 +7,14 @@ Triggers: using Figma MCP, `get_design_context`, `download_assets`, `implement d
 ## When to use
 
 - The session has figma MCP tools (`mcp__figma` / `download_assets`) and this turn lands images (not writing a document, not changing layout).
-- Writing only a task document without landing assets: use `prd-to-task`; this skill only supplies the asset workflow detail.
+- Planning only without landing assets: use `plan`; this skill only supplies the asset workflow detail.
 - No MCP: stop here — ask design for the file, or record `pending (missing asset)`; never trace the image yourself.
 
 ## Prerequisites
 
 - figma MCP available (`mcp__figma__create_session` / `run_session`, or the host's own figma tools).
 - `oxipng` installed (`brew install oxipng`), used by `scripts/optimize_png.sh`.
-- PNG verification uses `{{SKILLS_ROOT}}prd-to-task/scripts/check_assets.sh` (installed on the same machine).
+- PNG verification uses `{{SKILLS_ROOT}}figma-mcp-assets/scripts/check_assets.sh` (installed on the same machine).
 
 ## Policy
 
@@ -33,7 +33,7 @@ Triggers: using Figma MCP, `get_design_context`, `download_assets`, `implement d
 ### 1. Collect candidates per node
 
 - One `nodeId` per **independent icon / step badge**; never export a whole card in place of several icons.
-- Dump the node structure once into `docs/<feature>/nodes.tsv` (see `{{SKILLS_ROOT}}prd-to-task/references/figma-node-dump.md`): `type=TEXT` nodes are copy (never sliced), `visible=hidden` is reference only, and the parent chain must belong to this design version.
+- Dump the node structure once into `docs/<feature>/nodes.tsv` (see `{{SKILLS_ROOT}}figma-mcp-assets/references/figma-node-dump.md`): `type=TEXT` nodes are copy (never sliced), `visible=hidden` is reference only, and the parent chain must belong to this design version.
 - For each node call:
 
 ```text
@@ -62,7 +62,7 @@ The original is kept when compression would grow the file.
 Write a manifest (path / logical width / logical height / `alpha` or `opaque`), then:
 
 ```bash
-bash {{SKILLS_ROOT}}prd-to-task/scripts/check_assets.sh --repo <repo root> <manifest>
+bash {{SKILLS_ROOT}}figma-mcp-assets/scripts/check_assets.sh --repo <repo root> <manifest>
 ```
 
 - `RGBA + real transparent pixels + size = logical × 3` is the only pass; `no alpha channel = flattened export` must not land.

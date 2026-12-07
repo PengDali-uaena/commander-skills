@@ -1,0 +1,17 @@
+{
+  "pi": {
+    "frontmatter": "name: plan\ndescription: \"给一个功能点或一段背景出方案：默认只给方向（改哪 + 为什么），用户明说才升到简略（方向 + 具体描述 + 2～4 条落点）或详细（方向 + 改哪些文件 + 每个文件怎么改）；前置信息记进已确认 / 待确认两张表，说落盘才写 docs/ 一份 md；不写代码、不写状态矩阵与埋点表。触发：给方案 / 出方案 / 怎么做 / 改哪里 / 详细方案 / 落盘方案\""
+  },
+  "dsh": {
+    "frontmatter": "name: plan\ndescription: \"给一个功能点或一段背景出方案：默认只给方向，用户明说才升到简略或详细（详细含改哪些文件与怎么改）；前置信息记进已确认 / 待确认两张表，说落盘才写 docs/ 一份 md；不写代码。触发：给方案 / 出方案 / 怎么做 / 改哪里 / 落盘方案\""
+  },
+  "agents": {
+    "frontmatter": "name: plan\ndescription: \"给一个功能点或一段背景出方案：默认只给方向（改哪 + 为什么），用户明说才升到简略（方向 + 具体描述 + 2～4 条落点）或详细（方向 + 改哪些文件 + 每个文件怎么改）；前置信息记进已确认 / 待确认两张表，说落盘才写 docs/ 一份 md；不写代码、不写状态矩阵与埋点表。触发：给方案 / 出方案 / 怎么做 / 改哪里 / 详细方案 / 落盘方案\""
+  },
+  "claude": {
+    "frontmatter": "name: plan\ndescription: \"给一个功能点或一段背景出方案：默认只给方向（改哪 + 为什么），用户明说才升到简略（方向 + 具体描述 + 2～4 条落点）或详细（方向 + 改哪些文件 + 每个文件怎么改）；前置信息记进已确认 / 待确认两张表，说落盘才写 docs/ 一份 md；不写代码、不写状态矩阵与埋点表。触发：给方案 / 出方案 / 怎么做 / 改哪里 / 详细方案 / 落盘方案\""
+  },
+  "cursor": {
+    "frontmatter": "name: plan\ndescription: >-\n  Turn one feature point or a paragraph of background into a plan: direction\n  only by default (what changes and why), upgraded to brief (direction +\n  specifics + 2-4 landing points) or detailed (direction + which files + how\n  each file changes) only when the user asks. Front-loaded facts go into a\n  Confirmed / Pending table pair; a markdown file under docs/ is written only\n  on request. Never writes code, state matrices or event tables. Use when\n  asked for a plan, how to do it, where to change, or to save the plan."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "pi": {
+    "frontmatter": "name: plan\ndescription: >-\n  Turn one feature point or a paragraph of background into a plan: direction only by default (what changes and why), upgraded to brief (direction + specifics + 2-4 landing points) or detailed (direction + which files + how each file changes) only when the user asks. Front-loaded facts go into a Confirmed / Pending table pair kept in context; a markdown file under docs/ is written only on request. Never writes code, state matrices or event tables. Use when asked for a plan, how to do it, where to change, or to save the plan."
+  },
+  "cursor": {
+    "frontmatter": "name: plan\ndescription: >-\n  Turn one feature point or a paragraph of background into a plan: direction\n  only by default (what changes and why), upgraded to brief (direction +\n  specifics + 2-4 landing points) or detailed (direction + which files + how\n  each file changes) only when the user asks. Front-loaded facts go into a\n  Confirmed / Pending table pair; a markdown file under docs/ is written only\n  on request. Never writes code, state matrices or event tables. Use when\n  asked for a plan, how to do it, where to change, or to save the plan."
+  },
+  "dsh": {
+    "frontmatter": "name: plan\ndescription: >-\n  Turn one feature point or a paragraph of background into a plan: direction only by default, upgraded to brief or detailed (which files and how each changes) only when the user asks. Front-loaded facts go into a Confirmed / Pending table pair; a markdown file under docs/ is written only on request. Never writes code. Use when asked for a plan, how to do it, where to change, or to save the plan."
+  },
+  "agents": {
+    "frontmatter": "name: plan\ndescription: >-\n  Turn one feature point or a paragraph of background into a plan: direction only by default (what changes and why), upgraded to brief (direction + specifics + 2-4 landing points) or detailed (direction + which files + how each file changes) only when the user asks. Front-loaded facts go into a Confirmed / Pending table pair kept in context; a markdown file under docs/ is written only on request. Never writes code, state matrices or event tables. Use when asked for a plan, how to do it, where to change, or to save the plan."
+  },
+  "claude": {
+    "frontmatter": "name: plan\ndescription: >-\n  Turn one feature point or a paragraph of background into a plan: direction only by default (what changes and why), upgraded to brief (direction + specifics + 2-4 landing points) or detailed (direction + which files + how each file changes) only when the user asks. Front-loaded facts go into a Confirmed / Pending table pair kept in context; a markdown file under docs/ is written only on request. Never writes code, state matrices or event tables. Use when asked for a plan, how to do it, where to change, or to save the plan."
+  }
+}

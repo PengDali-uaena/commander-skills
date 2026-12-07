@@ -41,4 +41,4 @@ One field per line, following `commander`'s "field-block layout": every line sta
 
 When the user explicitly asks you to pick one, add a `- **Recommendation**:` line with the chosen plan and the reason. Still no code changes.
 
-When the user asks to start implementing, stop and say that the next turn goes straight to development, or that `coding-handoff-plan` produces an executable handoff.
+When the user asks to start implementing, stop and say that the next turn goes straight to development, or that `plan`'s detailed level produces an executable plan.

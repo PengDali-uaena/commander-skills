@@ -2,6 +2,13 @@
 
 Format: newest first. Versions follow `VERSION`; every release is tagged.
 
+## 1.8.0
+
+- Plans collapsed into one skill. `plan` replaces `spec-features`, `feature-point`, `prd-to-task`, `coding-handoff-plan` and `coding-handoff-execute`: one entry, three levels, direction by default. Reason: the same request was routed to three different skills depending on which word the user happened to type, and each carried its own question ladder.
+- `plan` levels: direction (one sentence on what changes and why, no code read) → brief (direction + specifics + 2–4 landing points, at most 3 files read) → detailed (direction + which files + how each file changes). Upgrade only when the user asks; uncertain input takes the lower level. Two tables (`Confirmed` / `Pending`) live in context so front-loaded PRDs are not asked again, and a markdown file under `docs/` is written only on request — the handoff is the plan, not a second artifact.
+- `prd-to-task`'s machinery survived it: `check_assets.sh` / `check_assets.py` and `figma-node-dump.md` moved into `figma-mcp-assets`, the validator, checklists, templates and input spec moved to `legacy/prd-to-task/`, and `tracking-doc-format`'s linked mode now writes into whatever document asked for the section instead of one skill's task doc.
+- `commander`: the five artifact rows became one `plan` row (default direction, upgrade on request, save on request), the continuation rules carry the two tables and "start implementing" now routes to no skill, the UI gate points at `plan`'s detailed level, and the four-line question block is gone from the layout exceptions.
+
 ## 1.7.0
 
 - Body text shrank where duplication lived, not where contracts live. `prd-to-task` 442 → 291 lines: the 124-line document template moved to `references/template.md`, the "check before writing" table and the "definition of done" list merged (they were the same twelve constraints written twice), the twelve completion conditions now show which script judges them (`references/checklists.md` "definition of done → judge"), and the ask-vs-ask examples moved to a table. `tracking-doc-format` 199 → 127: layout sample, indentation, the no-colour rule, counter-examples and the pre-send checklist moved to `references/format.md`; the body keeps a five-line layout contract. `receiving-code-review` 225 → 166: reply scripts and the three real dialogues moved to `references/examples.md`, two sections collapsed to one-liners.

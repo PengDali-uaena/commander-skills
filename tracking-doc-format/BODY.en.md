@@ -16,13 +16,13 @@ The user gives an events `.csv` path or pastes the CSV content and asks to "tidy
 
 Also used for the after-development pass: when the events are implemented and the user wants to check "are all events implemented / are the params right / anything missing", use "Implementation check" below and do not re-output the event table.
 
-## Called by prd-to-task (linked mode)
+## Linked mode (writing into another document)
 
-When prd-to-task writes the `### Events` section it uses this skill's layout and one-at-a-time checking, but **the output lands in the task document**:
+When the plan document or any other document needs an events section it uses this skill's layout and one-at-a-time checking, but **the output lands in that document**:
 
-- Output goes into the task document's `### Events` section; do not write `docs/{{DOC_PREFIX}}<date>-tracking-<feature>.md`, and do not print the full text in the conversation — the conversation carries only the current event plus the task document path.
+- Output goes into the target document's events section; do not write `docs/{{DOC_PREFIX}}<date>-tracking-<feature>.md`, and do not print the full text in the conversation — the conversation carries only the current event plus the target document path.
 - Checking one at a time is unchanged: one event, wait for confirmation, then the next; after all are done the full text is still not printed separately (the full text is that section of the task document).
-- Each event gains one extra line `- **Report point**: <file:line>` or `to be added (<feature point / entry>)`; the report point must exist in prd-to-task's change-boundary table, otherwise record it as undecided.
+- Each event gains one extra line `- **Report point**: <file:line>` or `to be added (<feature point / entry>)`; the report point must exist in the plan's change points, otherwise record it as undecided.
 - Layout, bold, value provenance and counter-examples are all unchanged.
 - When the user says "the events should be their own document", leave linked mode and write the file per "Output location" below.
 
@@ -108,7 +108,7 @@ When the user asks "are all events implemented / anything missing / any other bu
 
 ## Visible reply
 
-This skill's **segmented body** is not bound by commander's "≤{{STYLE_MAX_LINES}} lines" or "≤{{STYLE_MAX_BOLD}} bold spots" (same category as prd-to-task's field blocks), but it still obeys the **blank lines and indentation** of the layout.
+This skill's **segmented body** is not bound by commander's "≤{{STYLE_MAX_LINES}} lines" or "≤{{STYLE_MAX_BOLD}} bold spots" (same category as field blocks), but it still obeys the **blank lines and indentation** of the layout.
 
 - **First line**: one sentence of result (segment count; mention column-order fallback or missing timing if any), then the progress line `N events total, i/N | confirmed a, skipped b (<key>), undecided c`.
 - **Per-event stage**: the body holds **only the current event**, written out per the layout; stop there and ask "is this right / next one?". Never preview later segments, never summarize, never say "the full text is somewhere else".

@@ -7,14 +7,14 @@
 ## 何时用
 
 - 会话里能用 figma MCP 工具（`mcp__figma` / `download_assets`），且这轮要落的是图（不是写文档、不是改布局）。
-- 只写 task 文档、不落切图：走 `prd-to-task`，本技能只提供它的资源 workflow 细则。
+- 只出方案、不落切图：走 `plan`，本技能只提供方案里的资源 workflow 细则。
 - 没有 MCP：直接结束，让设计给文件或退化成「待定（缺切图）」，不自己抠图。
 
 ## 前提
 
 - figma MCP 可用（`mcp__figma__create_session` / `run_session`，或宿主自带的 figma 工具）。
 - `oxipng` 已装（`brew install oxipng`），由 `scripts/optimize_png.sh` 调用。
-- PNG 复核用 `{{SKILLS_ROOT}}prd-to-task/scripts/check_assets.sh`（同机已装）。
+- PNG 复核用 `{{SKILLS_ROOT}}figma-mcp-assets/scripts/check_assets.sh`（同机已装）。
 
 ## 策略
 
@@ -33,7 +33,7 @@
 ### 1. 按节点收集候选
 
 - 每个**独立图标 / 步骤圆标**单独 `nodeId`，不要整张卡片 export 代替多图标。
-- 一次 dump 节点结构存 `docs/<feature>/nodes.tsv`（见 `{{SKILLS_ROOT}}prd-to-task/references/figma-node-dump.md`）：确认 `type=TEXT` 的不当图标切、`visible=hidden` 的当参考、父链属于这版帧。
+- 一次 dump 节点结构存 `docs/<feature>/nodes.tsv`（见 `{{SKILLS_ROOT}}figma-mcp-assets/references/figma-node-dump.md`）：确认 `type=TEXT` 的不当图标切、`visible=hidden` 的当参考、父链属于这版帧。
 - 对每个节点调用：
 
 ```text
@@ -62,7 +62,7 @@ download_assets { fileKey, nodeId, defaultScale: 3 }
 写清单（路径 / 逻辑宽 / 逻辑高 / `alpha` 或 `opaque`），然后：
 
 ```bash
-bash {{SKILLS_ROOT}}prd-to-task/scripts/check_assets.sh --repo <仓库根> <清单>
+bash {{SKILLS_ROOT}}figma-mcp-assets/scripts/check_assets.sh --repo <仓库根> <清单>
 ```
 
 - `RGBA + 有透明像素 + 像素 = 逻辑×3` 才算过；输出 `无 alpha 通道 = export 展平图` 时不许落盘。

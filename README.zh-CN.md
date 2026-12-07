@@ -32,7 +32,7 @@ SKILL_LANG=en node dist.mjs        # 同一个开关的环境变量写法
 | 语言 | 覆盖 |
 |---|---|
 | zh（默认） | 全部 23 个 skill |
-| en | 21 个，只有 `receiving-code-review`、`requesting-code-review` 没有英文版（正文原本就是英文） |
+| en | 全部 23 个 |
 
 切语言是覆盖同一个 `SKILL.md`，所以要用重渲染而不是两种语言并存——同一个 skills 目录里两种语言会同名冲突。
 
@@ -181,7 +181,8 @@ skill 只是提示词层：它不执行代码，也不承诺安全边界。引�
 - `multi-model-review`、`receiving-code-review`、`requesting-code-review` 需要第二个模型或子 agent，
   所以只分发给 Pi，渲染 Cursor / DSH 时跳过。
 - 后两个 review skill 还没有英文正文：`--lang en` 会回落中文并打印回落清单；`--strict` 让回落直接报错。
-- `prd-to-task` 依赖 codegraph MCP，并会要 Figma node-id；没有这两个工具时它停下来问，不猜。
+- `plan` 三档、默认最低档：一句改哪 + 一句为什么，不读代码；简略档最多读 3 个文件，详细档只读点名的
+  文件；`docs/` 下的 md 只在用户说落盘时才写。
 - 卸载：`./install.sh --uninstall` 按各 skill 目录里 `.generated` 清单（`dist.mjs` 写的生成物列表）逐条删；
   本机自有文件（`learned.md`、`tune-log.md`）不在清单里，所以会保留，目录空了才删。除 skills 目录外只写过一个东西——`git config core.hooksPath .githooks`，
   `--uninstall` 也会把它清掉。

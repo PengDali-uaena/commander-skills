@@ -2,7 +2,7 @@
 
 Use when the user needs a plan they can act on, or does not trust the plan they have (missing pieces, unsupported assumptions): several models draft independently or blind-review the same draft, then the parent agent calibrates item by item into a v2.
 
-Use only when the user explicitly names this skill (or this side's explicit load syntax in `{{SRC_ROOT}}/TOOL-MAP.md`) or clearly asks for a multi-model plan, a plan cross-review, or plan calibration. By default **no code changes, nothing written to disk**; when the user wants an executable handoff, use `coding-handoff-plan`.
+Use only when the user explicitly names this skill (or this side's explicit load syntax in `{{SRC_ROOT}}/TOOL-MAP.md`) or clearly asks for a multi-model plan, a plan cross-review, or plan calibration. By default **no code changes, nothing written to disk**; when the user wants an executable draft, use `plan`'s detailed level.
 
 ## 1) Pick the mode
 
@@ -63,7 +63,7 @@ The `prompt.md` must also pin down:
 
 ## 6) Delivery
 
-By default the v2 goes in the reply only — no code changes, nothing written to disk, no self-initiated test run. When the user wants an executable handoff, use `coding-handoff-plan`.
+By default the v2 goes in the reply only — no code changes, nothing written to disk, no self-initiated test run. When the user wants an executable draft, use `plan`'s detailed level.
 
 Answer as a field block (one field per line, each starting with `- `, field name in bold, one blank line between groups). The first group is the gate: reading it is enough to decide whether to act, without reading the plan first.
 

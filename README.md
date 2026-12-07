@@ -36,7 +36,7 @@ SKILL_LANG=en node dist.mjs        # same via environment variable
 | Language | Coverage |
 |---|---|
 | zh (default) | all 23 skills |
-| en | 21 skills — every skill except `receiving-code-review` and `requesting-code-review`, whose bodies are already English |
+| en | all 23 skills |
 
 Switching language overwrites the same `SKILL.md`, so re-render instead of keeping both side by
 side — two languages in one skills directory collide by name.
@@ -204,8 +204,9 @@ inside a body is a bug.
   model or a subagent, so they ship for Pi only and are skipped when rendering Cursor/DSH.
 - Those two review skills have no English body yet: `--lang en` falls back to Chinese and prints which
   skills fell back. `--strict` turns the fallback into an error.
-- `prd-to-task` uses the codegraph MCP server and asks for Figma node IDs; without them it stops and asks
-  instead of guessing.
+- `plan` has three levels and defaults to the lowest: one sentence on what changes and why, no code
+  read. It reads code (up to three files) only at the brief level and only the files it names at the
+  detailed level; a markdown file under `docs/` is written only when the user says so.
 - Uninstall: `./install.sh --uninstall` deletes exactly what `.generated` (a per-skill list `dist.mjs`
   writes) names on every side it installed to; files a skill owns locally (`learned.md`, `tune-log.md`) stay, and a skill directory is only
   removed when it is empty. The only thing written outside a skills directory is
