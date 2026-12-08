@@ -1,4 +1,4 @@
-# 示例：订单详情退款进度卡
+# 示例：订单详情退款进度卡（历史记录；现行策略已统一禁用 SVG 改用 @3x PNG）
 
 `fileKey`: `48J3S2EHlDiYNGF0rIWOrq`
 
@@ -47,3 +47,24 @@
 纯文案按钮，无独立图标资源。左 `4537:12934` Refund（`#F3F3F3` + 描边 `#E7EBF3`），右 `4544:118` Warranty（`#1F2937` 白字）；`showBasePopup`。
 
 代码：`lib/features/order/presentation/popup/order_after_sales_service_popup.dart`
+
+## 示例：门店底 Tab Book a Visit 头像
+
+`fileKey`: `48J3S2EHlDiYNGF0rIWOrq`
+
+| 本地文件 | Figma nodeId | 选用 | 说明 |
+|----------|--------------|------|------|
+| `store_book_visit_avatar.png` | `10180:36858` | **rawImages** `b84376dd…`（1254 RGBA）再 `sips -z 90 90` | export @3x 12423B、90×90、`hasAlpha: yes` 但透明像素 0、角 `#fff4ef`（展平到胶囊底）；无 SVG。落盘 90×90 RGBA，透明像素 3508/8100，角 `#000000@0.00`，oxipng 11860→10344B |
+
+逻辑展示 `29.95.cw`，圆容器 `32.cw` clip。代码：`lib/features/service/presentation/widgets/service_store_book_visit_button.dart`
+
+## 示例：Store 底 Tab 图标
+
+用户指定本地文件，未走 MCP 选型。
+
+| 本地文件 | 来源 | 选用 | 说明 |
+|----------|------|------|------|
+| `support_select_icon@3x.png` | `~/Downloads/服务 2 (1).png` | **用户原件** | 选中。72×72 RGBA、透明像素 0/5184、角 `#ffffff`、876B。未跑 oxipng（`-o 4 --strip safe` 会收成 INDEXED 且丢掉 alpha 通道） |
+| `support_icon@3x.png` | `~/Downloads/服务 2.png` | **用户原件** | 未选中。72×72 RGBA、透明像素 0/5184、角 `#ffffff`、1146B。同上 |
+
+逻辑展示 `24.cw` × `24.cw`。`tintSelectedImage: false`。代码：`lib/shared/pages/main_page.dart`

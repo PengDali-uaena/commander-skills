@@ -12,6 +12,7 @@
   assets/images/order/review/emoji/level_1_terrible.png  38.46  36.54  alpha
 
 判定（任一 FAIL 即退出码 1）：
+  格式   - 仅允许 PNG；.svg 一律 FAIL（SVG 跨平台 / 渲染差异易出恶性视觉 bug）
   alpha  - 必须有 alpha 通道，且存在透明像素；RGB / 全不透明 RGBA 都判为展平图（export 的典型产物）
   opaque - 允许不透明，但 WARN：容器必须自己削圆角，否则白/黑底会露出来
   尺寸   - 宽高必须等于逻辑尺寸 ×3（±1px）
@@ -181,7 +182,10 @@ def main():
             continue
         size = os.path.getsize(path)
         if e["rel"].lower().endswith(".svg"):
-            print(f"OK   {e['rel']}  svg  {size} bytes")
+            # 统一禁用 SVG，避免跨平台/渲染实现差异导致视觉 bug
+            msg = "禁用 SVG（跨平台/代码渲染不一致易出视觉 bug），一律改用 @3x PNG"
+            print(f"FAIL {e['rel']}  svg  {size}B\n     - {msg}")
+            fails.append(f"{e['rel']}: {msg}")
             continue
         try:
             img = decode_png(path)
