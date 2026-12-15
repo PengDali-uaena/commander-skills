@@ -8,7 +8,9 @@
   python3 audit.py --skill explain # 打印该 skill 每一轮的提问与下一条反应
   python3 audit.py --json          # 输出机器可读结果
 
-只读某一侧的 sessions 目录（默认 Pi 的 ~/.pi/agent/sessions，用 --sessions 指定别的），不写任何文件。
+只读某一侧的 sessions 目录（默认按脚本所在侧：Pi 的 ~/.pi/agent/sessions /
+DSH 的 ~/.dsh/sessions；也可用 --side / --sessions / --skills 指定），不写任何文件。
+DSH 侧读 `**/*.jsonl.zstd`（经 zstd CLI 解压）。
 本文件是 commander-tune 的附属脚本，不属于 dist.mjs 生成物，可直接手改。
 """
 
@@ -18,11 +20,20 @@ import json
 import os
 import re
 import statistics
+import subprocess
 import time
 from collections import Counter
 
-SESSIONS = os.path.expanduser("~/.pi/agent/sessions")  # 可被 --sessions 覆盖
-SKILLS = os.path.expanduser("~/.pi/agent/skills")  # 可被 --skills 覆盖
+SCRIPT_PATH = os.path.abspath(__file__)
+DEFAULT_SIDE = "dsh" if os.sep + ".dsh" + os.sep in SCRIPT_PATH else "pi"
+SESSIONS_BY_SIDE = {
+    "pi": os.path.expanduser("~/.pi/agent/sessions"),
+    "dsh": os.path.expanduser("~/.dsh/sessions"),
+}
+SKILLS_BY_SIDE = {
+    "pi": os.path.expanduser("~/.pi/agent/skills"),
+    "dsh": os.path.expanduser("~/.dsh/skills"),
+}
 SKILL_PATH = re.compile(r"skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
 ATTACHED = re.compile(r"^<skill name=")
 ACK = re.compile(r"^(好|好的|好滴|嗯+|ok|okay|行|可以|继续|是|对|谢谢|收到|y|yes|no|不|别|等一下|稍等)[。！!,.，\s]*$", re.I)
@@ -34,8 +45,17 @@ SHORT_REJECT_MAX = 60
 REPO = re.compile(r"^--(.+)--$")
 
 
+def repo_dir_for(path):
+    p = os.path.dirname(os.path.abspath(path))
+    while p and p != os.path.dirname(p):
+        if REPO.match(os.path.basename(p)):
+            return p
+        p = os.path.dirname(p)
+    return os.path.dirname(path)
+
+
 def repos_label(path):
-    m = REPO.match(os.path.basename(os.path.dirname(path)))
+    m = REPO.match(os.path.basename(repo_dir_for(path)))
     home_slug = os.path.expanduser("~").replace("/", "-")
     return m.group(1).replace(home_slug, "").strip("-") or "(home)" if m else "?"
 
@@ -99,6 +119,97 @@ def load_turns(path, known):
     return turns
 
 
+def open_session_lines(path):
+    if path.endswith(".zstd"):
+        proc = subprocess.Popen(
+            ["zstd", "-dc", path],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+        )
+        try:
+            for line in proc.stdout:
+                yield line
+        finally:
+            proc.stdout.close()
+            proc.wait()
+    else:
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                yield line
+
+
+def dsh_ts(obj):
+    t = obj.get("time")
+    if isinstance(t, (int, float)):
+        import datetime
+        return datetime.datetime.fromtimestamp(t / 1000).date().isoformat()
+    return str(t or "")[:10]
+
+
+def load_turns_dsh(path, known):
+    turns, cur = [], None
+    for line in open_session_lines(path):
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            continue
+        typ = obj.get("type")
+        data = obj.get("data") or {}
+        if typ == "user/message":
+            content = data.get("content")
+            text = "".join(
+                p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text"
+            ) if isinstance(content, list) else str(content or "")
+            if not text.strip() or text.lstrip().startswith("<system-reminder>"):
+                continue
+            src = data.get("source") or {}
+            if src.get("kind") not in (None, "user"):
+                continue
+            if cur:
+                turns.append(cur)
+            cur = {"ts": dsh_ts(obj), "user": text, "reads": [], "seen": set(), "answer": ""}
+        elif typ == "assistant/message" and cur is not None:
+            msg = data.get("message") or {}
+            for part in msg.get("content") or []:
+                if part.get("type") == "text" and part.get("text", "").strip():
+                    cur["answer"] = part["text"]
+        elif typ == "tool/call" and cur is not None:
+            name = data.get("name")
+            raw = data.get("arguments")
+            try:
+                args = json.loads(raw) if isinstance(raw, str) else (raw or {})
+            except ValueError:
+                args = {}
+            key = (name, json.dumps(args, ensure_ascii=False, sort_keys=True))
+            if key in cur["seen"]:
+                continue
+            cur["seen"].add(key)
+            if name == "skill":
+                sname = args.get("name")
+                if sname in known and sname not in cur["reads"]:
+                    cur["reads"].append(sname)
+            else:
+                for sname in skill_reads(name, args):
+                    if sname in known:
+                        cur["reads"].append(sname)
+    if cur:
+        turns.append(cur)
+    for t in turns:
+        t.pop("seen", None)
+    return turns
+
+
+def collect_session_files(sessions_dir, side):
+    pats = ["**/*.jsonl.zstd", "**/*.jsonl"] if side == "dsh" else ["**/*.jsonl"]
+    files = []
+    for pat in pats:
+        files.extend(glob.glob(os.path.join(sessions_dir, pat), recursive=True))
+    return sorted(set(files))
+
+
 def drop_live_turn(path, turns, live_window=900):
     """丢掉最后一个还没结束的轮次（会话文件刚写过、该轮还没出文字）。"""
     if not turns:
@@ -123,24 +234,28 @@ def reaction(text):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--skills", default=SKILLS, help="skills 目录，默认 Pi 的 ~/.pi/agent/skills")
-    ap.add_argument("--sessions", default=SESSIONS, help="sessions 目录，默认 Pi 的 ~/.pi/agent/sessions")
+    ap.add_argument("--side", choices=["pi", "dsh"], default=DEFAULT_SIDE,
+                    help="会话与 skills 目录默认取哪一侧（默认按脚本所在目录识别）")
+    ap.add_argument("--skills", default="", help="skills 目录，默认按 --side 取")
+    ap.add_argument("--sessions", default="", help="sessions 目录，默认按 --side 取")
     ap.add_argument("--days", type=int, default=14, help="0 = 不限")
     ap.add_argument("--repo", default="")
     ap.add_argument("--skill", default="")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    skills_dir = os.path.expanduser(args.skills)
+    side = args.side
+    skills_dir = os.path.expanduser(args.skills or SKILLS_BY_SIDE[side])
     known = set(os.listdir(skills_dir)) if os.path.isdir(skills_dir) else set()
-    sessions_dir = os.path.expanduser(args.sessions)
-    files = sorted(glob.glob(os.path.join(sessions_dir, "**", "*.jsonl"), recursive=True))
+    sessions_dir = os.path.expanduser(args.sessions or SESSIONS_BY_SIDE[side])
+    files = collect_session_files(sessions_dir, side)
     if args.repo:
-        files = [f for f in files if args.repo in os.path.basename(os.path.dirname(f))]
+        files = [f for f in files if args.repo in os.path.basename(repo_dir_for(f))]
 
     sessions, turns = 0, []
     for path in files:
-        rows = drop_live_turn(path, load_turns(path, known))
+        loader = load_turns_dsh if path.endswith(".zstd") else load_turns
+        rows = drop_live_turn(path, loader(path, known))
         if not rows:
             continue
         sessions += 1

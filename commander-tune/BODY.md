@@ -15,11 +15,11 @@ python3 {{SKILL_DIR}}audit.py --repo <name>  # 只看某个仓库（匹配会话
 python3 {{SKILL_DIR}}audit.py --skill explain
 ```
 
-脚本读某一侧的 `sessions/**/*.jsonl`（默认 Pi 的 `~/.pi/agent/sessions`，别的侧用 `--sessions`／`--skills` 指过去），输出：会话数与真实请求数、每个 skill 被读的轮次、调用后你下一条的反应（继续 / 打回）、同轮重复读、首句加粗 / 超 8 行 / 绝对路径比例、无 skill 轮次占比。
+脚本读本侧的会话日志（Pi `~/.pi/agent/sessions/**/*.jsonl`；DSH `~/.dsh/sessions/**/session.v*.jsonl.zstd`，自动用 `zstd` 解压），默认按脚本所在侧选目录，也可用 `--side pi|dsh`、`--sessions`、`--skills` 覆盖。输出：会话数与真实请求数、每个 skill 被读的轮次、调用后你下一条的反应（继续 / 打回）、同轮重复读、首句加粗 / 超 8 行 / 绝对路径比例、无 skill 轮次占比。
 
-- 脚本缺失或报错：按下面「手工口径」用 `rg` / `python3 -c` 重算，**不得跳过证据直接给结论**。脚本是 pi 侧附属文件（同 `tune-log.md`，不进 `dist.mjs` 生成物），dsh / cursor 侧没有就走手工口径。
-- **非 Pi 侧（Cursor / DSH）没有可解析的会话日志**：不要跑 pi 的 `audit.py`，改为以你贴的外部统计 + 本对话作证据，并在诊断首行标「样本来自用户提供」（无外部统计时就只审计本对话，并写明覆盖率有限）。
-- 覆盖面：脚本只统计 Pi 会话（`~/.pi/agent/sessions`）。你贴了 Cursor / DSH 侧统计时，两边数字并排写；样本量小的那侧标「样本不足」。
+- 脚本缺失或报错：按下面「手工口径」用 `rg` / `python3 -c` 重算，**不得跳过证据直接给结论**。脚本与 `tune-log.md` 同属附属文件，不进 `dist.mjs` 生成物；Cursor 侧没有该脚本，直接走手工口径。
+- **Cursor 侧没有可解析的会话日志**：不要跑 `audit.py`，改为以你贴的外部统计 + 本对话作证据，并在诊断首行标「样本来自用户提供」（无外部统计时就只审计本对话，并写明覆盖率有限）。
+- 覆盖面：脚本统计脚本所在侧的全部会话（Pi `~/.pi/agent/sessions` 或 DSH `~/.dsh/sessions`）。你贴了 Cursor 侧统计时，两边数字并排写；样本量小的那侧标「样本不足」。
 
 ### 2. 读现状（只读相关的）
 
@@ -57,6 +57,7 @@ python3 {{SKILL_DIR}}audit.py --skill explain
 ## 手工口径（脚本不可用时）
 
 ```bash
+# Pi 侧（~/.pi/agent/sessions）
 # 1. 每轮读了哪些 skill（按会话逐条扫 toolCall 里的 skills/<name>/SKILL.md）
 rg -o 'skills/[a-z0-9-]+/SKILL\.md' -N ~/.pi/agent/sessions | awk -F/ '{print $(NF-1)}' | sort | uniq -c | sort -rn
 
@@ -65,6 +66,13 @@ rg -n 'skills/explain/SKILL.md' ~/.pi/agent/sessions
 
 # 3. 无 skill 轮次占比：先数会话里 role=user 的消息总数，再减掉读过 skill 的轮次
 rg -c '"role":"user"' ~/.pi/agent/sessions | awk -F: '{s+=$2} END {print s}'
+```
+
+DSH 侧把同样的扫描跑在解压后的日志上：
+
+```bash
+find ~/.dsh/sessions -name '*.jsonl.zstd' -mtime -14 -exec zstd -dc {} + \
+  | rg -o '<skill_content name="[a-z0-9]+"' | awk -F'"' '{print $2}' | sort | uniq -c | sort -rn
 ```
 
 口径与脚本一致即可，数字要能对上；对不上就写明用哪种口径、为什么。

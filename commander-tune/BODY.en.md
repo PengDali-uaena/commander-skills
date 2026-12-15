@@ -15,11 +15,11 @@ python3 {{SKILL_DIR}}audit.py --repo <name>  # one repo only (matches the sessio
 python3 {{SKILL_DIR}}audit.py --skill explain
 ```
 
-The script reads one side's `sessions/**/*.jsonl` (Pi's `~/.pi/agent/sessions` by default; point it elsewhere with `--sessions` / `--skills`) and reports: session count and real request count, how many turns each skill was read, what you said right after each call (continue / push back), repeated reads within one turn, the share of bold first lines / over-8-line replies / absolute paths, and the share of turns with no skill.
+The script reads this side's session logs (Pi `~/.pi/agent/sessions/**/*.jsonl`; DSH `~/.dsh/sessions/**/session.v*.jsonl.zstd`, decompressed with `zstd`), picking directories from the script's own side by default; override with `--side pi|dsh`, `--sessions`, `--skills`. Reports: session count and real request count, how many turns each skill was read, what you said right after each call (continue / push back), repeated reads within one turn, the share of bold first lines / over-8-line replies / absolute paths, and the share of turns with no skill.
 
-- Script missing or failing: recompute with `rg` / `python3 -c` per "Manual recipe" below, and **never skip the evidence and go straight to a conclusion**. The script is a Pi-side attachment (like `tune-log.md`, not produced by `dist.mjs`); on dsh / cursor where it does not exist, use the manual recipe.
-- **Non-Pi sides (Cursor / DSH) have no parsable session logs**: do not run pi's `audit.py`; use the external stats you paste plus this conversation as evidence and mark the first line of the diagnosis "sample provided by the user" (with no external stats, audit this conversation only and state that coverage is limited).
-- Coverage: the script counts Pi sessions only (`~/.pi/agent/sessions`). When you paste Cursor / DSH stats, write both sets of numbers side by side and mark the smaller sample "insufficient sample".
+- Script missing or failing: recompute with `rg` / `python3 -c` per "Manual recipe" below, and **never skip the evidence and go straight to a conclusion**. The script and `tune-log.md` are side attachments, not produced by `dist.mjs`; Cursor has no script, so use the manual recipe there.
+- **Cursor has no parsable session logs**: do not run `audit.py`; use the external stats you paste plus this conversation as evidence and mark the first line of the diagnosis "sample provided by the user" (with no external stats, audit this conversation only and state that coverage is limited).
+- Coverage: the script counts all sessions on its own side (Pi `~/.pi/agent/sessions` or DSH `~/.dsh/sessions`). When you paste Cursor stats, write both sets of numbers side by side and mark the smaller sample "insufficient sample".
 
 ### 2. Read the current state (only what is relevant)
 
@@ -57,6 +57,7 @@ Each change item states: **where** (file + section), **what** (before → after)
 ## Manual recipe (when the script is unavailable)
 
 ```bash
+# Pi side (~/.pi/agent/sessions)
 # 1. which skills each turn read (scan toolCall entries for skills/<name>/SKILL.md)
 rg -o 'skills/[a-z0-9-]+/SKILL\.md' -N ~/.pi/agent/sessions | awk -F/ '{print $(NF-1)}' | sort | uniq -c | sort -rn
 
@@ -65,6 +66,13 @@ rg -n 'skills/explain/SKILL.md' ~/.pi/agent/sessions
 
 # 3. share of turns with no skill: count role=user messages, subtract turns that read a skill
 rg -c '"role":"user"' ~/.pi/agent/sessions | awk -F: '{s+=$2} END {print s}'
+```
+
+On the DSH side run the same scan over decompressed logs:
+
+```bash
+find ~/.dsh/sessions -name '*.jsonl.zstd' -mtime -14 -exec zstd -dc {} + \
+  | rg -o '<skill_content name="[a-z0-9]+"' | awk -F'"' '{print $2}' | sort | uniq -c | sort -rn
 ```
 
 The recipe only has to match the script's definition and the numbers must reconcile; when they do not, state which definition was used and why.
