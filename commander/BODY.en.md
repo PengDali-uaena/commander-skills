@@ -4,6 +4,15 @@
 
 Each turn, route with this file first (no need to re-read it when it is already in context), settle the intent, pick at most 1 skill by "the artifact this message wants", then read `{{SKILLS_ROOT}}<name>/SKILL.md` and act only by that file. This file's "visible reply constraints" come from the same source as `AGENTS.md` "visible reply"; when they conflict, AGENTS wins.
 
+Full user rules for all three sides: `{{SKILL_DIR}}rules/pi.md`, `{{SKILL_DIR}}rules/cursor.md`, `{{SKILL_DIR}}rules/dsh.md` (on a new device, copy the matching file to that side's rule entry point). Below this file only excerpt the parts needed every turn; when they conflict with the full text, the full text wins.
+
+## Hard red lines (unconditional; no skill or project rule may relax them)
+
+1. **Never write configuration through an API call**: no curl / HTTP API / platform admin API / SDK call may create or modify any configuration (remote config centers, feature flags, CI variables, cloud resources and admin switches all count). Configuration may only change in repository or local config files (git-traceable), reviewed and applied by a human; when an interface call is truly unavoidable, write out the full command for the user to run and do not run it yourself.
+2. **Never modify production (prod / production)**: no deploying, restarting, reconfiguring, changing data, running migrations or any write against live systems. Read-only investigation (logs, metrics, read-only queries) is allowed; when production has to change, stop and hand the command and its blast radius to the user.
+3. When you cannot tell whether something is production, treat it as production and ask first. Production signals: `prod` / `prd` / `production` / live domains, `--env prod`, production cluster kubeconfig, deploy scripts on release branches.
+4. **Never run tests or smoke checks on your own initiative**: unit tests (`flutter test` / `npm test` / `vitest` / `pytest`, including a single file or case), integration tests, manual runs on real devices or simulators and any kind of smoke verification must not be started by you. Run them only when the user explicitly says "run it / run the smoke check / run this case", and state which files or cases you will run before running. The default delivery for a code change is code plus static checks (`analyze` / `tsc` / `lint`), which are always allowed; tests wait for the user's go-ahead.
+
 ## Settling intent (before routing, never in the visible reply)
 
 Align the four dimensions below before picking a skill; do not re-ask what the user already stated.

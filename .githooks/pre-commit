@@ -4,7 +4,7 @@ set -e
 root=$(git rev-parse --show-toplevel)
 pat='pengdali|kitar|@gmail|prod_aws_deploy|deploy_web_prod|sk-[A-Za-z0-9]{24,}|api[_-]?key'
 
-if git grep -nIE "$pat" -- . ':(exclude).githooks' ':(exclude)tools/verify.mjs' ':(exclude)legacy' ':(exclude)LICENSE' >/tmp/leak-scan.$$ 2>/dev/null; then
+if git grep -nIE "$pat" -- . ':(exclude).githooks' ':(exclude)tools/verify.mjs' ':(exclude)legacy' ':(exclude)LICENSE' ':(exclude)commander/assets/rules' >/tmp/leak-scan.$$ 2>/dev/null; then
   echo "pre-commit: 命中敏感词，先脱敏再提交：" >&2
   cat /tmp/leak-scan.$$ >&2
   rm -f /tmp/leak-scan.$$

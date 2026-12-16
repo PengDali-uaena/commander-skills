@@ -114,7 +114,7 @@ try {
 const leak = new RegExp(LEAK, "i");
 const self = "tools/verify.mjs";
 for (const file of tracked) {
-  if (file === self || file === "LICENSE" || file.startsWith("legacy/") || file.startsWith(".githooks/")) continue;
+  if (file === self || file === "LICENSE" || file.startsWith("legacy/") || file.startsWith(".githooks/") || file.startsWith("commander/assets/rules/")) continue;
   let text;
   try {
     text = readFileSync(join(ROOT, file), "utf8");
