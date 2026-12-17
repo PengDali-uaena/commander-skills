@@ -7,7 +7,7 @@
 //   node dist.mjs --lang en --strict 缺英文版就非 0 退出，不回落
 //   node dist.mjs --check            只检查，生成物与主体不一致就非 0 退出
 //   目标目录用环境变量覆盖：PI_SKILLS_DIR / DSH_SKILLS_DIR / CURSOR_SKILLS_DIR /
-//   AGENTS_SKILLS_DIR / CLAUDE_SKILLS_DIR。目标目录不存在就跳过；
+//   AGENTS_SKILLS_DIR / CLAUDE_SKILLS_DIR / ANTIGRAVITY_SKILLS_DIR。目标目录不存在就跳过；
 //   正文里可用 {{SRC_ROOT}}（源仓路径）指回本仓，克隆在哪都对。
 //   ~/.agents/skills 是 Pi / Cursor / Codex 共用的那个。
 // 侧里只有 SKILL.md 和 assets/ 是生成物，其余文件（learned.md、tune-log.md 等）本机自己维护。
@@ -31,6 +31,7 @@ const SIDES = {
   cursor: side("CURSOR_SKILLS_DIR", ".cursor", "skills"),
   agents: side("AGENTS_SKILLS_DIR", ".agents", "skills"),
   claude: side("CLAUDE_SKILLS_DIR", ".claude", "skills"),
+  antigravity: side("ANTIGRAVITY_SKILLS_DIR", ".gemini", "config", "plugins", "commander", "skills"),
 };
 const MARK = "<!-- GENERATED：本文件由 skill 源仓的 dist.mjs 生成，改 BODY.md 后重跑；手改会被覆盖 -->";
 
@@ -117,7 +118,8 @@ for (const name of readdirSync(SRC)) {
   const assets = collectAssets(join(dir, "assets"));
 
   for (const [side, { dir: outRoot, root }] of Object.entries(SIDES)) {
-    const front = meta[side]?.frontmatter;
+    // antigravity 未在 META.json 单独声明时，默认复用 dsh 的中文通用 frontmatter
+    const front = meta[side]?.frontmatter ?? (side === "antigravity" ? meta.dsh?.frontmatter : undefined);
     const outPath = join(outRoot, name, "SKILL.md");
     if (!front) continue;
     if (!existsSync(join(outRoot, name))) { skipped++; continue; }

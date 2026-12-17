@@ -4,7 +4,7 @@
 # 用法：
 #   ./install.sh                 自动探测已装的 agent，逐个渲染（默认中文）
 #   ./install.sh --lang en       渲染英文版
-#   ./install.sh --dirs agents,claude   只写这两处（可选：pi / cursor / dsh / agents / claude）
+#   ./install.sh --dirs agents,claude   只写这两处（可选：pi / cursor / dsh / agents / claude / antigravity）
 #   ./install.sh --dry-run       只打印将要做什么
 #   ./install.sh --no-hooks      不设置 core.hooksPath
 #   ./install.sh --clean-old     清掉上次装过、这次没选的侧（否则同一个 skill 会被两个目录各发现一次）
@@ -13,16 +13,17 @@
 #
 # 侧与目录的对应：
 #   agents -> ~/.agents/skills   Pi / Cursor / Codex 共用，推荐只装这一份
-#   claude -> ~/.claude/skills   Claude Code 只认这个目录
-#   pi     -> ~/.pi/agent/skills
-#   cursor -> ~/.cursor/skills
-#   dsh    -> ~/.dsh/skills
+#   claude      -> ~/.claude/skills                      Claude Code 只认这个目录
+#   antigravity -> ~/.gemini/config/plugins/commander/skills  Antigravity 全局 commander 插件
+#   pi          -> ~/.pi/agent/skills
+#   cursor      -> ~/.cursor/skills
+#   dsh         -> ~/.dsh/skills
 
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 VERSION="$(cat "$REPO/VERSION" 2>/dev/null || echo dev)"
-SIDE_NAMES="pi cursor dsh agents claude"
+SIDE_NAMES="pi cursor dsh agents claude antigravity"
 LANG_SEL="${SKILL_LANG:-zh}"
 DIRS=""
 DRY_RUN=""
@@ -98,6 +99,7 @@ dir_for() {
     dsh) echo "$HOME/.dsh/skills" ;;
     agents) echo "$HOME/.agents/skills" ;;
     claude) echo "$HOME/.claude/skills" ;;
+    antigravity) echo "$HOME/.gemini/config/plugins/commander/skills" ;;
   esac
 }
 
@@ -108,6 +110,8 @@ if [ -z "$DIRS" ]; then
   done
   has_claude=""
   if [ -d "$HOME/.claude" ]; then has_claude="claude"; fi
+  has_antigravity=""
+  if [ -d "$HOME/.gemini/config" ]; then has_antigravity="antigravity"; fi
 
   # 卸载时还要覆盖上次装过的侧，否则残留找不到
   if [ "$UNINSTALL" = "1" ] && [ -f "$REPO/.installed" ]; then
@@ -124,6 +128,7 @@ if [ -z "$DIRS" ]; then
       DIRS="$(echo $detected)"
     fi
     if [ -n "$has_claude" ]; then DIRS="$DIRS claude"; fi
+    if [ -n "$has_antigravity" ]; then DIRS="$DIRS antigravity"; fi
     DIRS="$(echo $DIRS | tr ' ' ',')"
   fi
 fi
@@ -191,6 +196,7 @@ for s in $(echo "$DIRS" | tr ',' ' '); do
   mkdir -p "$target"
   for d in "$REPO"/*/; do
     name="$(basename "$d")"
+    [ "${name#_}" = "$name" ] || continue
     if [ -f "$d/BODY.md" ]; then mkdir -p "$target/$name"; fi
   done
 done
@@ -208,6 +214,7 @@ run_dist() {
     DSH_SKILLS_DIR="$(pick dsh "$HOME/.dsh/skills")" \
     AGENTS_SKILLS_DIR="$(pick agents "$HOME/.agents/skills")" \
     CLAUDE_SKILLS_DIR="$(pick claude "$HOME/.claude/skills")" \
+    ANTIGRAVITY_SKILLS_DIR="$(pick antigravity "$HOME/.gemini/config/plugins/commander/skills")" \
     node "$REPO/dist.mjs" --lang "$LANG_SEL" "$@"
 }
 
