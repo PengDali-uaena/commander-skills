@@ -111,6 +111,7 @@ bash {{SKILLS_ROOT}}figma-mcp-assets/scripts/check_assets.sh --repo <仓库根> 
 
 ## 可见回复
 
+- **首句必须写明落盘了几张图**（如 `已落盘 2 张 @3x PNG` 或 `本次 0 张落盘：<原因>`）。
 - 落盘轮次给三行硬证据：选了哪些 PNG 资源（node + 来源 `rawImages`/`export` + 体积）、`check_assets.sh` 输出、落盘路径。
 - 不写形容词（「已优化」「透明底没问题」），只给实测数字。
 - 没有要落的图就一句话收尾，不解释流程。

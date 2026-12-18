@@ -1,6 +1,6 @@
 # commit-push
 
-先把提交说明要出来，再用它提交并推送。说明取自 `commit-message`：按 `{{SKILLS_ROOT}}commit-message/SKILL.md` 写一行 `type(module): description`，原样当 `-m` 参数，不改写、不按工作区重编。本轮不改代码，不为过 hook 去修代码。
+先把提交说明写出来，再用它提交并推送。格式为一行英文 `type(module): description`（type 取 `feat`/`fix`/`refactor`/`docs`/`chore` 等，不超过 72 字符），原样当 `-m` 参数，不改写、不按工作区重编；不再额外读 `commit-message`。本轮不改代码，不为过 hook 去修代码。
 
 ## 顺序
 
