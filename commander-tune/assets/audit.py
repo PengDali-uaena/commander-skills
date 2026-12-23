@@ -37,8 +37,8 @@ SKILLS_BY_SIDE = {
 SKILL_PATH = re.compile(r"skills/([a-z0-9][a-z0-9-]*)/SKILL\.md")
 ATTACHED = re.compile(r"^<skill name=")
 ACK = re.compile(r"^(好|好的|好滴|嗯+|ok|okay|行|可以|继续|是|对|谢谢|收到|y|yes|no|不|别|等一下|稍等)[。！!,.，\s]*$", re.I)
-REJECT = re.compile(r"不对|不是这|不是我说|错了|重新|废话|太啰嗦|太长|太多了|简短|精简|看不懂|没改|还是没|又错|都说了|说错|搞错|别加|不用加|多余|信息太多")
-REJECT_HEAD = re.compile(r"^(不对|错了|不是这|不是我说|太啰嗦|太长|太多了|简短|精简|看不懂|没改|还是没|又错|说错|搞错|别加|不用加|多余|信息太多)")
+REJECT = re.compile(r"不对|不是这|不是我说|错了|重新|废话|太啰嗦|太长|太多了|简短|精简|看不懂|没改|还是没|又错|都说了|说错|搞错|别加|不用加|多余|信息太多|没看到|说了几遍|白改|谁告诉|怎么还|我服了|tmd", re.I)
+REJECT_HEAD = re.compile(r"^(不对|错了|不是这|不是我说|太啰嗦|太长|太多了|简短|精简|看不懂|没改|还是没|又错|说错|搞错|别加|不用加|多余|信息太多|我服了|谁告诉|怎么还)")
 # 只有真正把 SKILL.md 内容读出来的命令才算读取；grep / ls / diff / wc 这类只提路径的命令不算。
 READ_CMD = re.compile(r"^\s*((cat|bat|less|head|tail|sed\s+-n|nl)\b|\S*\s+(cat|bat|less|head|tail|sed\s+-n)\s)")
 SHORT_REJECT_MAX = 60

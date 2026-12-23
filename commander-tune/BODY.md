@@ -15,7 +15,7 @@ python3 {{SKILL_DIR}}audit.py --repo <name>  # 只看某个仓库（匹配会话
 python3 {{SKILL_DIR}}audit.py --skill explain
 ```
 
-脚本读本侧的会话日志（Pi `~/.pi/agent/sessions/**/*.jsonl`；DSH `~/.dsh/sessions/**/session.v*.jsonl.zstd`，自动用 `zstd` 解压；Cursor `~/.cursor/projects/**/agent-transcripts/**/*.jsonl`），默认按脚本所在侧选目录，也可用 `--side pi|dsh|cursor`、`--sessions`、`--skills` 覆盖。输出：会话数与真实请求数、每个 skill 被读的轮次、调用后你下一条的反应（继续 / 打回）、同轮重复读、首句加粗 / 超 8 行 / 绝对路径比例、无 skill 轮次占比。
+脚本读本侧的会话日志（Pi `~/.pi/agent/sessions/**/*.jsonl`；DSH `~/.dsh/sessions/**/session.v*.jsonl.zstd`，自动用 `zstd` 解压），默认按脚本所在侧选目录，也可用 `--side pi|dsh`、`--sessions`、`--skills` 覆盖。输出：会话数与真实请求数、每个 skill 被读的轮次、调用后你下一条的反应（继续 / 打回）、同轮重复读、首句加粗 / 超 8 行 / 绝对路径比例、无 skill 轮次占比。Cursor 暂不解析（`audit.py` 无 `cursor` 选项，`state.vscdb` 未接入）。
 
 - 脚本缺失或报错：按下面「手工口径」用 `rg` / `python3 -c` 重算，**不得跳过证据直接给结论**。脚本与 `tune-log.md` 同属附属文件，不进 `dist.mjs` 生成物。
 - 覆盖面：脚本统计对应侧的全部会话；多侧对比时把数字并排写，样本量小的那侧标「样本不足」。
