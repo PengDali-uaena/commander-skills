@@ -58,7 +58,7 @@ Rules:
 - `Files`: one `- file:symbol → add / modify` per line, only files actually read; new files get their full path.
 - `How`: one action per line, verb first, with an observable result; reuse existing components, functions and state mappings and say "reuse X" instead of adding an abstraction.
 - Endpoint paths, field names and event keys stay as named in code; write `pending` when no source exists.
-- When UI work needs this level, ask for structure (layering, what scrolls, what is fixed), position (which layer and card) and Figma nodes first if any is missing; never guess the layout, never ship a first draft to be corrected.
+- When UI work needs this level, read the existing code for structure and reuse points first; never ask when copying/reusing an existing component or when structure is already fixed in code. Ask only for the single missing item (structure / position / Figma node) for a new unknown layout.
 
 ## Written file
 

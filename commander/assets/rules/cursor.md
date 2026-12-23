@@ -58,7 +58,7 @@ Cursor 里 commander 带 `disable-model-invocation: true`，不会靠 catalog �
 
 - **禁止过程句进可见回复**：不得写「先读 commander / 先对齐意图 / 按 X 路由 / 我先看规则」等。
 - **词不达意**：「排查 / 仅排查」不单独决定 skill；判据以 commander「常见误路由」与产物表为准（有故障现象 vs 纯链路问答 vs 合并分支等）。
-- **UI 改动**：缺结构 / 位置 / Figma node（或截图 + 逻辑尺寸）任一时，只问这三样；齐了之后才选 skill 或动手（commander 硬规则 11）。
+- **UI 改动**：按 commander 硬规则 11——复制/复用现有组件、微调已有 UI 或代码里能读到的结构/位置直接读代码动手；仅新建未知布局且代码查不到时，只问真缺的那一项。
 - **至多 1 个 personal skill**；两个产物都像 → 只问一个澄清问题，本轮不读下游 skill、不改代码。
 
 ### Cursor 加载
